@@ -7,10 +7,10 @@ import { formatTime } from "../lib/format";
 const rooms = ["general", "random", "tech"];
 
 interface ChatRoomProps {
-  username: string;
+  userId: string;
 }
 
-export function ChatRoom({ username }: ChatRoomProps) {
+export function ChatRoom({ userId }: ChatRoomProps) {
   const [roomId, setRoomId] = useState("general");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -21,7 +21,7 @@ export function ChatRoom({ username }: ChatRoomProps) {
     connectionStatus,
     sendError,
     sendMessage,
-  } = useChatRoom({ roomId, username });
+  } = useChatRoom({ roomId, userId });
 
   const { messageInput, setMessageInput, handleSendMessage } = useMessageInput(
     sendMessage,
@@ -65,9 +65,9 @@ export function ChatRoom({ username }: ChatRoomProps) {
           {messages.map((msg) => (
             <div
               key={msg.id}
-              className={`${styles.message} ${msg.username === username ? styles.messageOwn : ""} ${msg.username === "System" ? styles.messageSystem : ""}`}
+              className={`${styles.message} ${msg.userId === userId ? styles.messageOwn : ""} ${msg.userId === null ? styles.messageSystem : ""}`}
             >
-              {msg.username !== "System" && (
+              {msg.userId !== null && (
                 <span className={styles.messageUsername}>{msg.username}</span>
               )}
               {msg.message}

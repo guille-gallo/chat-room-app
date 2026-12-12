@@ -1,27 +1,20 @@
-import { AuthGate, useAuth } from "@guille-gallo/auth-kit";
 import { AppHeader } from "./components/AppHeader";
+import { AuthScreen } from "./components/AuthScreen";
 import { ChatRoom } from "./components/ChatRoom";
 import { LoadingScreen } from "./components/LoadingScreen";
+import { useAuth } from "./hooks/useAuth";
 
-function MainApp() {
-  const { session, displayName, signOut, authError } = useAuth();
+export default function App() {
+  const { user, isLoading, authError, signInWithGoogle, signOut } = useAuth();
+
+  if (isLoading) return <LoadingScreen />;
+  if (!user) return <AuthScreen error={authError} onSignIn={signInWithGoogle} />;
 
   return (
     <main className="shell">
-      <AppHeader
-        email={session?.user.email ?? displayName}
-        onSignOut={signOut}
-      />
+      <AppHeader email={user.email} onSignOut={signOut} />
       {authError && <p className="error-text">{authError}</p>}
-      <ChatRoom username={displayName} />
+      <ChatRoom userId={user.id} />
     </main>
-  );
-}
-
-export default function App() {
-  return (
-    <AuthGate loader={<LoadingScreen />}>
-      <MainApp />
-    </AuthGate>
   );
 }

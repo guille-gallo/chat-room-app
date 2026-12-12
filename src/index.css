@@ -91,3 +91,9 @@ button {
   color: #fca5a5;
   margin-top: 0.5rem;
 }
+
+.request-access {
+  color: #b8c0d9;
+  font-size: 0.85rem;
+  text-align: center;
+}

@@ -1,38 +1,44 @@
 # Chat Room App
 
-Real-time chat rooms with Google sign-in, online presence, and ephemeral messages — built with React, Supabase Realtime, and Vite.
+Real-time chat rooms with Google sign-in, online presence, and ephemeral messages — built with React, Neon, and Vite.
 
 ## Tech Stack
 
 - **React 19** + **TypeScript** — presentational components, custom hooks
-- **Supabase** — Auth (Google OAuth), Realtime (broadcast + presence)
+- **Neon Auth** — Google OAuth, short-lived JWTs
+- **Neon Functions** — WebSocket server (`functions/chat.ts`)
+- **Neon Postgres** — presence and message fan-out between function instances; messages older than 5 minutes are purged while anyone is connected
 - **Vite** — dev server and build
-- **Vercel** — hosting via GitHub Actions CI/CD
+- **Vercel** — hosts the static frontend
 
 ## Getting Started
 
 ```bash
-cp .env.example .env   # fill VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
-npm install
-npm run dev
+pnpm install
+neon link                # writes Neon env vars to .env.local
+pnpm db:migrate
+pnpm deploy:neon         # deploys Neon Auth and the chat function
 ```
 
-You'll need a [Supabase](https://supabase.com) project with **Google OAuth** enabled under Authentication → Providers.
+Set `ALLOWED_EMAILS` (comma-separated) in `.env.local` before deploying: only those accounts can chat. Add the two `VITE_*` URLs described in `.env.example` to `.env.local`, then run `pnpm dev`.
 
 ## Project Structure
 
 ```
+neon.ts           # Neon services (auth, chat function)
+db/               # Schema and migration script
+functions/chat.ts # WebSocket server
 src/
-├── components/   # Presentational components (ChatRoom, AuthScreen, AppHeader, …)
+├── components/   # Presentational components
 ├── hooks/        # useAuth, useChatRoom, useMessageInput
-├── lib/          # Supabase client, utilities
+├── lib/          # Neon Auth client, utilities
 ├── App.tsx       # Root composition
 └── main.tsx      # Entry point
 ```
 
 ## Deployment
 
-Deployed to [Vercel](https://vercel.com) via its GitHub integration — pushes to `main` trigger automatic deploys. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables in the Vercel project settings.
+Pushes to `main` deploy the frontend to [Vercel](https://vercel.com). Set `VITE_NEON_AUTH_URL` and `VITE_CHAT_URL` there. Deploy backend changes with `pnpm deploy:neon`. Every frontend origin must be a Neon Auth trusted domain: `neon neon-auth domain add <origin>`.
 
 ## License
 
